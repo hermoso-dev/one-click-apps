@@ -1,0 +1,43 @@
+captainVersion: 5
+services:
+    $$cap_appname:
+        image: ghcr.io/hermoso-ai/hermoso:$$cap_hermoso_version
+        volumes:
+            - $$cap_appname-data:/data
+        environment:
+            HERMOSO_PUBLIC_URL: https://$$cap_appname.$$cap_root_domain
+            HERMOSO_SERVER_TOKEN: $$cap_server_token
+            HERMOSO_SECRET_KEY: $$cap_gen_random_hex(64)
+            HERMOSO_API_KEY: $$cap_hermoso_api_key
+            LAUNCH_BUILDER: 'off'
+            TRUST_PROXY: '1'
+        caproverExtra:
+            containerHttpPort: '3000'
+caproverOneClickApp:
+    variables:
+        - id: $$cap_hermoso_version
+          label: Hermoso Version
+          defaultValue: '0.1.0'
+          description: 'Image tags are listed at https://github.com/hermoso-ai/hermoso/pkgs/container/hermoso'
+          validRegex: /^([^\s^\/])+$/
+        - id: $$cap_server_token
+          label: Access token
+          defaultValue: $$cap_gen_random_hex(48)
+          description: 'Bearer token for /mcp and /api. Your MCP client sends it in the Authorization header as Bearer <token>.'
+          validRegex: /^.{24,}$/
+        - id: $$cap_hermoso_api_key
+          label: Hermoso API key (optional)
+          defaultValue: ''
+          description: Optional. Hosted image, video and voice generation. Leave empty to add your own model keys later as environment variables.
+    instructions:
+        start: >-
+            Hermoso is an open-source AI marketing platform: make ads, post to social channels and run ad campaigns
+            from Claude, ChatGPT, Cursor or any MCP client. One container with ffmpeg and Chromium.
+        end: >-
+            Hermoso is deployed. Enable HTTPS for $$cap_appname, then check https://$$cap_appname.$$cap_root_domain/health.
+            Connect an MCP client to https://$$cap_appname.$$cap_root_domain/mcp with the header
+            "Authorization: Bearer $$cap_server_token". The free marketing tools are at /tools/.
+    displayName: Hermoso
+    isOfficial: true
+    description: Open-source AI marketing platform. Make ads, post everywhere and run campaigns from any AI agent over MCP.
+    documentation: https://github.com/hermoso-ai/hermoso/tree/main/apps/server
